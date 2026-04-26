@@ -1,0 +1,445 @@
+﻿@{
+    Layout = null;
+    var userEmail = User.Identity!.Name ?? "";
+    var initial = userEmail.Length > 0 ? userEmail[0].ToString().ToUpper() : "U";
+    var isAdmin = User.IsInRole("Admin");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkLog - Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@@400;500&family=IBM+Plex+Sans:wght@@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/shared.css" />
+    <style>
+        html, body { height: 100%; overflow: hidden; }
+
+        .chat-page {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-body {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 14px;
+            flex: 1;
+            min-height: 0;
+            padding: 14px 24px;
+            max-width: 1140px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .log-form-wrap {
+            position: fixed;
+            top: 58px;
+            left: 0; right: 0;
+            z-index: 90;
+            padding: 12px 24px;
+            background: rgba(10,13,20,0.97);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            display: none;
+            animation: slideDown 0.2s ease;
+        }
+
+        .log-form-wrap.open { display: block; }
+
+        .log-form-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .log-form-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-hi);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .sidebar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-hi);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: var(--mono);
+        }
+
+        .sidebar-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .mini-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .mini-stat-val {
+            display: block;
+            font-family: var(--mono);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1.2;
+        }
+
+        .mini-stat-lbl {
+            display: block;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-lo);
+            margin-top: 2px;
+        }
+
+        .sidebar-entries { flex: 1; overflow-y: auto; min-height: 0; }
+
+        .project-group { margin-bottom: 10px; }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px 6px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 5px;
+        }
+
+        .project-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-hi);
+            font-family: var(--mono);
+        }
+
+        .project-hours {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--accent);
+        }
+
+        .entry-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 2px solid var(--accent-dim);
+            border-radius: var(--radius);
+            padding: 6px 9px;
+            margin-bottom: 4px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-mid);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.15s;
+        }
+
+        .entry-row:hover {
+            border-left-color: var(--accent);
+            color: var(--text-hi);
+        }
+
+        .entry-tag {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 9px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .chat-area-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .chat-area-title {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-mid);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+        }
+
+        .message { max-width: 78%; animation: msgIn 0.2s ease; }
+        .message.user { margin-left: auto; }
+        .message.assistant { margin-right: auto; }
+
+        .message-meta {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--text-lo);
+            margin-bottom: 4px;
+        }
+
+        .message.user .message-meta { text-align: right; }
+
+        .message-body {
+            padding: 11px 15px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .message.user .message-body {
+            background: linear-gradient(135deg, var(--accent-dim), #1e3d8a);
+            color: #d4e4ff;
+            border-radius: var(--radius) var(--radius) 2px var(--radius);
+            box-shadow: 0 2px 12px rgba(45,91,186,0.3);
+        }
+
+        .message.assistant .message-body {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-hi);
+            border-radius: 2px var(--radius) var(--radius) var(--radius);
+        }
+
+        .message.loading .message-body {
+            color: var(--text-lo);
+            font-style: italic;
+        }
+
+        .message-body code {
+            font-family: var(--mono);
+            font-size: 12px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+            flex-shrink: 0;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 11px 15px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-hi);
+            font-family: var(--sans);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #user-input::placeholder { color: var(--text-lo); }
+
+        #user-input:focus {
+            border-color: var(--accent-dim);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+    </style>
+</head>
+<body>
+    <input type="hidden" id="current-user-email" value="@userEmail" />
+
+    <div class="chat-page">
+        <header class="app-header">
+            <a href="/Home/Index" class="header-brand">
+                <div class="header-logo">W</div>
+                <div class="header-brand-text">
+                    <h1>WorkLog</h1>
+                    <p>LLM-Native Time Tracker</p>
+                </div>
+            </a>
+
+            <nav class="header-nav">
+                <a href="/Home/Index" class="nav-link active">Chat</a>
+                <a href="/Reports/Index" class="nav-link">Reports</a>
+                <a href="/LlmNative/Index" class="nav-link">LLM Mode</a>
+                @if (isAdmin)
+                {
+                    <a href="/Admin/Dashboard" class="nav-link admin-link">Admin</a>
+                }
+            </nav>
+
+            <div class="header-right">
+                <button class="btn-green" onclick="toggleLogForm()">+ Log Hours</button>
+                <div class="header-user">
+                    <div class="header-user-avatar">@initial</div>
+                    <span class="header-user-email">@userEmail</span>
+                </div>
+                <div class="header-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="status-text">Ready</span>
+                </div>
+                <form class="logout-form" method="post" action="/Account/Logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-logout">Sign out</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="log-form-wrap" id="log-form-panel">
+            <div class="log-form-inner">
+                <div class="log-form-title">Log Work Hours</div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>Day</label>
+                        <select id="log-day">
+                            <option>Monday</option><option>Tuesday</option>
+                            <option>Wednesday</option><option>Thursday</option>
+                            <option>Friday</option><option>Saturday</option><option>Sunday</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Hours</label>
+                        <input type="number" id="log-hours" min="0.5" max="24" step="0.5" placeholder="e.g. 6" />
+                    </div>
+                    <div class="form-field">
+                        <label>Category</label>
+                        <select id="log-category">
+                            <option>Billable</option>
+                            <option>Non-billable</option>
+                            <option>Leave</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label>Project (optional)</label>
+                        <input type="text" id="log-project" placeholder="e.g. Website Redesign" />
+                    </div>
+                    <div class="form-field">
+                        <label>Date (optional)</label>
+                        <input type="date" id="log-date" />
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label>Notes (optional)</label>
+                    <input type="text" id="log-notes" placeholder="e.g. Finished homepage layout" />
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="toggleLogForm(false)">Cancel</button>
+                    <button class="btn-primary" onclick="submitLogForm()">Submit Entry</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-body">
+            <aside class="sidebar">
+                <div class="sidebar-title">Logged Hours</div>
+                <div class="sidebar-stats">
+                    <div class="mini-stat">
+                        <span class="mini-stat-val" id="stat-entries">0</span>
+                        <span class="mini-stat-lbl">Days</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-stat-val" id="stat-hours">0</span>
+                        <span class="mini-stat-lbl">Total Hrs</span>
+                    </div>
+                </div>
+                <div class="sidebar-entries" id="rag-documents">
+                    <p class="empty-state">Nothing logged yet.</p>
+                </div>
+                <button class="btn-danger" onclick="clearAll()">Clear All Data</button>
+            </aside>
+
+            <section class="chat-area">
+                <div class="chat-area-header">
+                    <div class="chat-area-title">
+                        WorkLog AI
+                    </div>
+                </div>
+                <div id="chat-box">
+                    <div class="message assistant">
+                        <div class="message-meta">WorkLog AI</div>
+                        <div class="message-body">
+                            Hello! Tell me your work hours and I'll keep track of them.<br><br>
+                            Try:<br>
+                            <code>"I worked 6 hours on Monday"</code><br>
+                            <code>"Log 4.5 hours for Tuesday on Project X"</code><br>
+                            <code>"What's my total this week?"</code><br>
+                            <code>"Show my billable hours"</code>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="user-input" placeholder='Ask me about your hours or log new ones...' autocomplete="off" />
+                    <button class="btn-primary" id="send-btn" onclick="sendMessage()">Send</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@@supabase/supabase-js@@2/dist/umd/supabase.js"></script>
+    <script src="/js/site.js"></script>
+</body>
+</html>

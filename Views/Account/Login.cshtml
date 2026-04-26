@@ -1,0 +1,232 @@
+@model WorkLog.Models.LoginViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkLog — Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0f1117;
+            --bg-panel: #161b27;
+            --bg-card: #1e2535;
+            --bg-input: #1a2030;
+            --border: #2a3347;
+            --accent: #4f8ef7;
+            --accent-dim: #2d5bba;
+            --accent-glow: rgba(79,142,247,0.15);
+            --green: #3ecf8e;
+            --red: #f45b5b;
+            --text-hi: #e8ecf4;
+            --text-mid: #8b96b0;
+            --text-lo: #4a5568;
+            --mono: 'IBM Plex Mono', monospace;
+            --sans: 'IBM Plex Sans', sans-serif;
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text-hi);
+            font-family: var(--sans);
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .auth-wrap {
+            width: 100%;
+            max-width: 420px;
+        }
+        .auth-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        .logo-mark {
+            font-size: 26px;
+            color: var(--accent);
+        }
+        .logo-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-hi);
+        }
+        .logo-sub {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text-lo);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 1px;
+        }
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-hi);
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: var(--text-mid);
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+        .field {
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-mid);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 7px;
+        }
+        .field input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-hi);
+            font-family: var(--sans);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field input::placeholder { color: var(--text-lo); }
+        .field input:focus {
+            border-color: var(--accent-dim);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: #6ba3f9; }
+        .error-msg {
+            background: rgba(244,91,91,0.08);
+            border: 1px solid rgba(244,91,91,0.4);
+            color: var(--red);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0 20px;
+        }
+        .auth-footer {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-mid);
+        }
+        .auth-footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .auth-footer a:hover { text-decoration: underline; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-mid);
+            margin-bottom: 24px;
+        }
+        .badge-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 5px var(--green);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrap">
+        <div class="auth-box">
+            <div class="logo">
+                <span class="logo-mark">◈</span>
+                <div>
+                    <div class="logo-text">WorkLog</div>
+                    <div class="logo-sub">LLM-Native Time Tracker</div>
+                </div>
+            </div>
+
+            <div class="badge">
+                <span class="badge-dot"></span>
+                System Online
+            </div>
+
+            <h2>Welcome back</h2>
+            <p class="subtitle">Sign in to your workspace</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="error-msg">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div class="field">
+                    <label>Email address</label>
+                    <input asp-for="Email" type="email" placeholder="you@example.com" autocomplete="email" />
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input asp-for="Password" type="password" placeholder="••••••••" autocomplete="current-password" />
+                </div>
+                <button type="submit" class="btn-primary">Sign In →</button>
+            </form>
+
+            <hr class="divider" />
+
+            <div class="auth-footer">
+                No account yet? <a href="/Account/Register">Create one here</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
